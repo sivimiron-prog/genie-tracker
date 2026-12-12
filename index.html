@@ -87,6 +87,7 @@
       <b>Mode</b><span id="sMode">—</span>
       <b>Rate</b><span id="sRate">—</span>
       <b>Hemisphere</b><span id="sHemi">—</span>
+      <b>Direction</b><span id="sDir">—</span>
       <b>Running</b><span id="sTime">—</span>
       <b>Tracking error</b><span id="sErr">—</span>
       <b>Counts / turn</b><span id="sCpr">—</span>
@@ -197,10 +198,13 @@
   </div>
 
   <div class="card">
-    <h2>2 · Direction check</h2>
-    <div class="hint">Daytime test: aim the camera at a distant object, start <b>Stars</b> and watch for 2 minutes.
-      The view should slowly drift the way the sky moves (east → west, like the Sun). If it goes the other way, flip it here.</div>
-    <div class="row"><button id="btnRev">Reverse direction: off</button></div>
+    <h2>2 · Turning direction</h2>
+    <div class="hint">Like the Syrp app: pick which way the base turns. Seen from the same side as before
+      (+1° = counter-clockwise), the default is <b>↺ CCW</b>.<br>
+      Northern sky: standing <b>behind</b> the tracker looking toward Polaris, the turning part must go <b>counter-clockwise</b>
+      (from the front it looks clockwise). The hemisphere from GPS flips it automatically for the southern sky.</div>
+    <div class="row"><button data-dir="1">↺ CCW</button><button data-dir="-1">↻ CW</button></div>
+    <div class="hint" id="dirNow"></div>
   </div>
 
   <div class="card">
@@ -497,7 +501,11 @@ function onLine(line) {
   $('sMag').textContent = mag + (s.mg === 0 ? ' (gain ' + s.agc + ')' : '');
   $('sMag').className = s.mg === 0 ? 'ok' : '';
   $('sFault').textContent = s.f === 'stall' ? '⚠ Motor stalled or sensor not counting — check magnet, wiring and load.' : '';
-  $('btnRev').textContent = 'Reverse direction: ' + (s.rv ? 'on' : 'off');
+  const dir = (s.h === 'N' ? 1 : -1) * (s.rv ? -1 : 1);
+  const dirTxt = dir > 0 ? '↺ CCW (counter-clockwise)' : '↻ CW (clockwise)';
+  $('sDir').textContent = dirTxt;
+  document.querySelectorAll('[data-dir]').forEach(x => x.classList.toggle('sel', +x.dataset.dir === dir));
+  $('dirNow').textContent = 'Tracking turns: ' + dirTxt + (s.rv ? ' · reversed' : '');
   const run = s.m === 'TRACK';
   $('btnStart').classList.toggle('run', run);
   $('btnStart').textContent = run ? '● Tracking' : 'Start tracking';
@@ -559,7 +567,11 @@ document.querySelectorAll('[data-hemi]').forEach(b => b.onclick = () => send('SE
 // Setup
 $('btnCalStart').onclick = () => { send('CAL START'); $('calOut').textContent = 'Turning… tap Stop when the tape lines up.'; };
 $('btnCalStop').onclick = () => send('CAL STOP ' + Math.max(1, parseInt($('calTurns').value) || 1));
-$('btnRev').onclick = () => send('SET REV ' + (status && status.rv ? 0 : 1));
+document.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => {
+  if (!status) return;
+  const h = status.h === 'N' ? 1 : -1;
+  send('SET REV ' + (+b.dataset.dir * h < 0 ? 1 : 0));
+});
 $('btnCpr').onclick = () => send('SET CPR ' + $('cprIn').value);
 $('btnKick').onclick = () => send('SET KICK ' + $('kickIn').value);
 $('btnRaw').onclick = () => { send($('rawCmd').value.trim()); $('rawCmd').value = ''; };
