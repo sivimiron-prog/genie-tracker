@@ -28,6 +28,12 @@
   button.sel { background:var(--red); color:#000; border-color:var(--red); }
   button.big { width:100%; padding:18px; font-size:19px; }
   button:disabled { opacity:.35; }
+  button:active { transform:scale(.96); filter:brightness(1.6); }
+  button { transition:transform .08s, background .2s; }
+  #btnStart.run { background:#0f5a26; border-color:#1f9a45; color:#b8ffcb; }
+  body.white #btnStart.run { background:#1f9a45; color:#fff; }
+  #btnStop.armed { background:#7a0f0a; border-color:#ff3b30; color:#ffd0cc; }
+  body.white #btnStop.armed { background:#c62828; color:#fff; }
   .row { display:flex; gap:8px; margin:6px 0; } .row > * { flex:1; }
   .kv { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-variant-numeric:tabular-nums; }
   .kv b { color:var(--dim); font-weight:500; }
@@ -492,6 +498,10 @@ function onLine(line) {
   $('sMag').className = s.mg === 0 ? 'ok' : '';
   $('sFault').textContent = s.f === 'stall' ? '⚠ Motor stalled or sensor not counting — check magnet, wiring and load.' : '';
   $('btnRev').textContent = 'Reverse direction: ' + (s.rv ? 'on' : 'off');
+  const run = s.m === 'TRACK';
+  $('btnStart').classList.toggle('run', run);
+  $('btnStart').textContent = run ? '● Tracking' : 'Start tracking';
+  $('btnStop').classList.toggle('armed', run || s.m === 'JOG' || s.m === 'MOVE' || s.m === 'CAL');
   if (document.activeElement !== $('cprIn')) $('cprIn').value = Math.round(s.cpr);
   if (document.activeElement !== $('kickIn')) $('kickIn').value = s.kd;
 }
