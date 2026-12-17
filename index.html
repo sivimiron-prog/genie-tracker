@@ -88,6 +88,7 @@
       <b>Rate</b><span id="sRate">—</span>
       <b>Hemisphere</b><span id="sHemi">—</span>
       <b>Direction</b><span id="sDir">—</span>
+      <b>Battery</b><span id="sBat">—</span>
       <b>Running</b><span id="sTime">—</span>
       <b>Tracking error</b><span id="sErr">—</span>
       <b>Counts / turn</b><span id="sCpr">—</span>
@@ -504,6 +505,11 @@ function onLine(line) {
   const dir = (s.h === 'N' ? 1 : -1) * (s.rv ? -1 : 1);
   const dirTxt = dir > 0 ? '↺ CCW (counter-clockwise)' : '↻ CW (clockwise)';
   $('sDir').textContent = dirTxt;
+  if (s.bp === undefined || s.bp < 0) { $('sBat').textContent = s.bp === undefined ? '— (update firmware)' : '— (no battery sensor wired)'; $('sBat').style.color = ''; }
+  else {
+    $('sBat').textContent = s.bp + '%  (' + (s.bv / 1000).toFixed(2) + ' V)' + (s.bp <= 15 ? ' — charge soon' : '');
+    $('sBat').style.color = s.bp <= 15 ? 'var(--red)' : s.bp <= 35 ? '#e0a030' : 'var(--ok)';
+  }
   document.querySelectorAll('[data-dir]').forEach(x => x.classList.toggle('sel', +x.dataset.dir === dir));
   $('dirNow').textContent = 'Tracking turns: ' + dirTxt + (s.rv ? ' · reversed' : '');
   const run = s.m === 'TRACK';
